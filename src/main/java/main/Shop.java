@@ -12,7 +12,7 @@ public class Shop {
     static Scanner scanner = new Scanner(System.in);
 
     private double cash = 100.00;
-    private ArrayList<Product> inventory;
+    private static ArrayList<Product> inventory;
     private int numberProducts;
     private static ArrayList<Sale> sales;
     private static int countSales;
@@ -21,6 +21,9 @@ public class Shop {
     final static double TAX_RATE = 1.04;
 
     public static void main(String[] args) {
+
+        inventory = new ArrayList<>();
+        sales = new ArrayList<>();
         Shop shop = new Shop();
 
         shop.loadInventory();
@@ -115,6 +118,7 @@ public class Shop {
     public void addProduct() {
 
         System.out.print("Nombre: ");
+        scanner.nextLine();
         String name = scanner.nextLine();
 
         Product product = findProduct(name);
@@ -195,7 +199,7 @@ public class Shop {
         // sale product until input name is not 0
         String name = "";
         /**
-         * Crear array carrito [10] producto
+         * Crear arrayList carrito
          */
         ArrayList<Product> carrito = new ArrayList<>();
         Amount amount = new Amount(0.00);
@@ -221,7 +225,8 @@ public class Shop {
 
                 System.out.println("Producto vendido con exito");
                 //carrito[countSales] = product;
-                carrito.get(countSales) = product;
+
+                carrito.add(product);
                 countSales++;
             }
 
@@ -234,7 +239,8 @@ public class Shop {
         /**
          * a�adir todo al sale de arriba (CLIENTE, PRODUCTO, AMOUNT)
          */
-        Sale sale = new Sale(client, carrito.add(e), amount);
+        Sale sale = new Sale(client, carrito, amount);
+        sales.add(sale);
         //sales{0} = sale;
 
         cash += amount.getValue();
@@ -253,7 +259,8 @@ public class Shop {
         for (Sale sale : sales) {
             if (sale != null) {
                 System.out.print(sale.getClient().toUpperCase());
-                Product[] productos = sale.getProducts();
+
+                ArrayList<Product> productos = sale.getProducts();
 
                 for (Product p : productos) {
                     if (p != null) {
@@ -261,26 +268,10 @@ public class Shop {
                     }
                 }
                 System.out.print(" " + sale.getAmount() + "\n");
+            } else {
+                System.out.println("No ha entrado error!");
             }
         }
-    }
-
-    /**
-     * Erase the product
-     */
-    public void eraseProduct() {
-        System.out.println("Escriba el nombre del producto que desea eliminar: ");
-        scanner.nextLine();
-        
-        String name = scanner.nextLine();
-        Product prod = findProduct(name);
-        if (prod == null) {
-            System.out.println("Producto no encontrado");
-            return;
-        }
-        inventory.remove(prod);
-        System.out.println("Producto eliminado");
-
     }
 
     /**
@@ -300,6 +291,24 @@ public class Shop {
         } else {
             System.out.println("El numero de ventas es " + totalSales);
         }
+    }
+
+    /**
+     * Erase the product
+     */
+
+    public void eraseProduct() {
+        System.out.println("Escriba el nombre del producto que desea eliminar: ");
+        scanner.nextLine();
+
+        String name = scanner.nextLine();
+        Product prod = findProduct(name);
+        if (prod == null) {
+            System.out.println("Producto no encontrado");
+            return;
+        }
+        inventory.remove(prod);
+        System.out.println("Producto eliminado");
     }
 
     /**
