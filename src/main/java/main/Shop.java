@@ -6,6 +6,7 @@ import model.Product;
 import model.Sale;
 import model.Amount;
 import java.util.Scanner;
+import model.Employee;
 
 public class Shop {
 
@@ -26,9 +27,14 @@ public class Shop {
         sales = new ArrayList<>();
         Shop shop = new Shop();
 
+//        boolean log = shop.initSession();
+//        
+//        if(!log){
+//            return;
+//        }
+
         shop.loadInventory();
 
-        scanner = new Scanner(System.in);
         int opcion;
         boolean exit = false;
 
@@ -104,6 +110,27 @@ public class Shop {
         inventory.add(new Product("Hamburguesa", new Amount(30.00), true, 30));
         inventory.add(new Product("Fresa", new Amount(5.00), true, 20));
     }
+
+    /**
+     * log in
+     */
+//    public boolean initSession() {
+//        System.out.println("Introduzca numero de empleado: ");
+//        int numero = scanner.nextInt();
+//        
+//        System.out.println("Introduzca nombre de empleado: ");
+//        scanner.nextLine();
+//        String name = scanner.nextLine();
+//
+//        System.out.println("Introduzca contraseña");
+//        String password = scanner.nextLine();
+//
+//        Employee e = new Employee(numero, password, name);
+//
+//        boolean logIn = e.login(numero, password);
+//        
+//        return logIn;
+//    }
 
     /**
      * show current total cash
@@ -296,7 +323,6 @@ public class Shop {
     /**
      * Erase the product
      */
-
     public void eraseProduct() {
         System.out.println("Escriba el nombre del producto que desea eliminar: ");
         scanner.nextLine();
