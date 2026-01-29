@@ -6,6 +6,7 @@ import model.Product;
 import model.Sale;
 import model.Amount;
 import java.util.Scanner;
+import model.Client;
 import model.Employee;
 
 public class Shop {
@@ -27,11 +28,16 @@ public class Shop {
         sales = new ArrayList<>();
         Shop shop = new Shop();
 
-//        boolean log = shop.initSession();
-//        
-//        if(!log){
-//            return;
-//        }
+        boolean log;
+
+        do {
+            log = shop.initSession();
+            if (!log) {
+                System.out.println("Id o contrasenya incorrectos! ");
+            } else {
+                System.out.println("Iniciando sesion...!");
+            }
+        } while (!log);
 
         shop.loadInventory();
 
@@ -114,23 +120,23 @@ public class Shop {
     /**
      * log in
      */
-//    public boolean initSession() {
-//        System.out.println("Introduzca numero de empleado: ");
-//        int numero = scanner.nextInt();
-//        
-//        System.out.println("Introduzca nombre de empleado: ");
-//        scanner.nextLine();
-//        String name = scanner.nextLine();
-//
-//        System.out.println("Introduzca contraseña");
-//        String password = scanner.nextLine();
-//
-//        Employee e = new Employee(numero, password, name);
-//
-//        boolean logIn = e.login(numero, password);
-//        
-//        return logIn;
-//    }
+    public boolean initSession() {
+        System.out.println("Introduzca id de empleado: ");
+        int numero = scanner.nextInt();
+
+        System.out.println("Introduzca nombre de empleado: ");
+        scanner.nextLine();
+        String name = scanner.nextLine();
+
+        System.out.println("Introduzca contraseña");
+        String password = scanner.nextLine();
+
+        Employee e = new Employee(numero, password, name);
+
+        boolean logIn = e.login(numero, password);
+
+        return logIn;
+    }
 
     /**
      * show current total cash
@@ -223,13 +229,19 @@ public class Shop {
         System.out.println("Realizar venta, escribir nombre cliente");
         String client = scanner.nextLine();
 
+        System.out.println("Introduzca id de cliente");
+        int id = scanner.nextInt();
+        scanner.nextLine();
+
         // sale product until input name is not 0
         String name = "";
         /**
          * Crear arrayList carrito
          */
         ArrayList<Product> carrito = new ArrayList<>();
-        Amount amount = new Amount(0.00);
+
+        Amount totalAmount = new Amount(0.00);
+        Client cl = new Client(client);
 
         while (!name.equals("0")) {
             System.out.println("Introduce el nombre del producto, escribir 0 para terminar:");
@@ -238,6 +250,7 @@ public class Shop {
             if (name.equals("0")) {
                 break;
             }
+
             Product product = findProduct(name);
             boolean productAvailable = false;
 
@@ -247,7 +260,8 @@ public class Shop {
                 if (product.getStock() == 0) {
                     product.setAvailable(false);
                 }
-                amount.setValue(amount.getValue() + product.getPublicPrice().getValue());
+
+                totalAmount.setValue(totalAmount.getValue() + product.getPublicPrice().getValue());
                 product.setStock(product.getStock() - 1);
 
                 System.out.println("Producto vendido con exito");
@@ -262,17 +276,27 @@ public class Shop {
             }
         }
         // show cost total
-        amount.setValue(amount.getValue() * TAX_RATE);
+        totalAmount.setValue(totalAmount.getValue() * TAX_RATE);
         /**
          * a�adir todo al sale de arriba (CLIENTE, PRODUCTO, AMOUNT)
          */
-        Sale sale = new Sale(client, carrito, amount);
-        sales.add(sale);
+
         //sales{0} = sale;
+        boolean paid = cl.pay(totalAmount);
 
-        cash += amount.getValue();
+        //NUNCA ENTRA AL ELSE DE ABAJO Y EL GET BALANCE NUNCA CAMBIA
+        cash += totalAmount.getValue();
+        Sale sale = new Sale(cl, carrito, totalAmount);
+        sales.add(sale);
 
-        System.out.println("Venta realizada con exito, total: " + amount);
+        if (paid) {
+            System.out.println("Venta realizada con exito, total: " + totalAmount);
+            System.out.println("Dinero que le queda al cliente: " + cl.getBalance());
+        } else {
+            cash += totalAmount.getValue();
+            System.out.println("Venta realizada con exito, total: " + totalAmount);
+            System.out.println("El cliente debe: " + cl.getBalance());
+        }
     }
 
     /**
@@ -285,7 +309,7 @@ public class Shop {
 
         for (Sale sale : sales) {
             if (sale != null) {
-                System.out.print(sale.getClient().toUpperCase());
+                System.out.print(sale.getClient().getName().toUpperCase());
 
                 ArrayList<Product> productos = sale.getProducts();
 
