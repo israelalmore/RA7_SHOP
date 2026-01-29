@@ -229,8 +229,6 @@ public class Shop {
         System.out.println("Realizar venta, escribir nombre cliente");
         String client = scanner.nextLine();
 
-        System.out.println("Introduzca id de cliente");
-        int id = scanner.nextInt();
         scanner.nextLine();
 
         // sale product until input name is not 0
